@@ -15,10 +15,10 @@
                 </svg>
                 <h1 class="header__title">Matriz de Eisenhower</h1>
             </div>
-            
+
             <div class="header__nav">
                 <div class="segmented-control">
-                    <button class="segmented-control__button" data-view="matrix">Matriz</button>
+                    <button class="segmented-control__button active" data-view="matrix">Matriz</button>
                     <button class="segmented-control__button" data-view="projects">Projetos</button>
                 </div>
             </div>
@@ -81,32 +81,32 @@
         <div class="container hidden" id="projects-view">
             </div>
     </main>
-    
+
     <template id="task-template">
         <div class="task">
-            
+
             <div class="task__header">
-                
+
                 <button class="task__drag-handle" draggable="true" title="Arrastar tarefa">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M11,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S11,16.9,11,18z M9,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S10.1,10,9,10z M9,4C7.9,4,7,4.9,7,6s0.9,2,2,2s2-0.9,2-2S10.1,4,9,4z M15,18c0,1.1-0.9,2-2,2s-2-0.9-2-2s0.9-2,2-2S15,16.9,15,18z M13,10c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S14.1,10,13,10z M13,4c-1.1,0-2,0.9-2,2s0.9,2,2,2s2-0.9,2-2S14.1,4,13,4z"/>
                     </svg>
                 </button>
-                
+
                 <div class="task__main-content">
                     <input type="checkbox" class="task__checkbox">
                     <span class="task__text" contenteditable="true"></span>
                 </div>
-                
+
                 <button class="btn--icon task__expand-btn" title="Ver detalhes">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" style="width: 20px; height: 20px;">
                         <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
                     </svg>
                 </button>
             </div>
-            
+
             <div class="task__body_expandable">
-                
+
                 <div class="task__body-actions">
                     <button class="btn--icon task__link-project-btn" title="Vincular projeto">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" style="width: 18px; height: 18px;">
@@ -120,7 +120,7 @@
                 <div class="task__meta">
                     <span class="task__creation-date"></span>
                     </div>
-                
+
                 <div class="subtask-section">
                     <div class="subtask-list"></div>
                     <button type="button" class="add-subtask-placeholder-btn" title="Adicionar subtarefa">
@@ -129,7 +129,7 @@
                         </svg>
                         <span>Adicionar subtarefa</span>
                     </button>
-                    
+
                     <form class="add-subtask-form hidden">
                         <input type="text" class="add-subtask-input" placeholder="Nova subtarefa..." maxlength="100">
                         <button type="submit" class="btn btn--sm btn--primary add-subtask-btn" title="Salvar subtarefa">
@@ -150,8 +150,8 @@
                 </svg>
             </button>
         </div>
-    </template> 
-    
+    </template>
+
     <template id="task-input-template">
         <div class="task-input">
             <input type="text" class="task-input__field" placeholder="Digite sua tarefa..." maxlength="200">
@@ -167,7 +167,7 @@
     </template>
 
     <div id="toast-container"></div>
-    
+
     <div class="sheet" id="sheet-menu">
         <div class="sheet__overlay" data-action="close-sheet"></div>
         <div class="sheet__content">
@@ -185,7 +185,7 @@
                 <button class="sheet__button" id="sheet-project-archive-btn">Projetos Arquivados</button>
                 <button class="sheet__button" id="sheet-export-btn">Exportar Tarefas</button>
                 <button class="sheet__button" id="sheet-import-btn">Importar Tarefas</button>
-                
+
                 <button class="sheet__button" id="print-all-quadrants">Imprimir Matriz</button>
                 <button class="sheet__button" id="print-separate-quadrants">Imprimir Quadrantes (Separados)</button>
             </div>
@@ -200,39 +200,134 @@
     <div class="modal hidden" id="help-modal">
         <div class="modal__overlay" data-action="close-help-modal"></div>
         <div class="modal__content">
+            <div class="modal__header">
+                <h3>Como Usar a Matriz</h3>
+                <button class="modal__close" data-action="close-help-modal">&times;</button>
             </div>
+            <div class="modal__body">
+                <div class="help-section">
+                    <h4>Q1: Fazer Primeiro</h4>
+                    <p>Tarefas urgentes e importantes. Resolva-as imediatamente.</p>
+                </div>
+                <div class="help-section">
+                    <h4>Q2: Agendar</h4>
+                    <p>Tarefas importantes, mas não urgentes. Planeje um tempo para elas.</p>
+                </div>
+                <div class="help-section">
+                    <h4>Q3: Delegar</h4>
+                    <p>Tarefas urgentes, mas não importantes. Delegue para outra pessoa se possível.</p>
+                </div>
+                <div class="help-section">
+                    <h4>Q4: Eliminar</h4>
+                    <p>Tarefas que não são nem urgentes nem importantes. Evite-as.</p>
+                </div>
+            </div>
+        </div>
     </div>
 
     <div class="modal hidden" id="stats-modal">
         <div class="modal__overlay" data-action="close-stats-modal"></div>
         <div class="modal__content">
+            <div class="modal__header">
+                <h3>Estatísticas de Produtividade</h3>
+                <button class="modal__close" data-action="close-stats-modal">&times;</button>
             </div>
+            <div class="modal__body">
+                <div id="stats-content"></div>
+            </div>
+        </div>
     </div>
 
     <div class="modal hidden" id="archive-modal">
         <div class="modal__overlay" data-action="close-archive-modal"></div>
         <div class="modal__content">
+            <div class="modal__header">
+                <h3>Tarefas Arquivadas</h3>
+                <button class="modal__close" data-action="close-archive-modal">&times;</button>
             </div>
+            <div class="modal__body">
+                <div id="archive-list-container"></div>
+                <p id="empty-archive-message" class="hidden" style="text-align: center; color: var(--color-text-secondary);">
+                    Você ainda não tem tarefas arquivadas.
+                </p>
+            </div>
+        </div>
     </div>
 
     <div class="modal hidden" id="project-archive-modal">
         <div class="modal__overlay" data-action="close-project-archive-modal"></div>
         <div class="modal__content">
+            <div class="modal__header">
+                <h3>Projetos Arquivados</h3>
+                <button class="modal__close" data-action="close-project-archive-modal">&times;</button>
             </div>
+            <div class="modal__body">
+                <div id="project-archive-list-container"></div>
+                <p id="empty-project-archive-message" class="hidden" style="text-align: center; color: var(--color-text-secondary);">
+                    Você ainda não tem projetos arquivados.
+                </p>
+            </div>
+        </div>
     </div>
 
     <div class="modal hidden" id="project-modal">
         <div class="modal__overlay" data-action="close-project-modal"></div>
         <div class="modal__content">
             <form id="project-form">
-                </form>
+                <div class="modal__header">
+                    <h3 id="project-modal-title">Novo Projeto</h3>
+                    <button type="button" class="modal__close" data-action="close-project-modal">&times;</button>
+                </div>
+                <div class="modal__body">
+                    <div class="form-group">
+                        <label for="project-name" class="form-label">Nome do Projeto</label>
+                        <input type="text" id="project-name" class="form-control" required maxlength="100" placeholder="Ex: Lançar novo website">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-description" class="form-label">Descrição (Opcional)</label>
+                        <textarea id="project-description" class="form-control" rows="3" maxlength="300" placeholder="Ex: Detalhes sobre o objetivo principal, escopo e metas."></textarea>
+                    </div>
+                </div>
+                <div class="modal__footer" style="display: flex; justify-content: flex-end; gap: var(--space-8); padding: var(--space-16); border-top: 1px solid var(--color-border);">
+                    <button type="button" class="btn btn--secondary" data-action="close-project-modal">Cancelar</button>
+                    <button type="submit" class="btn btn--primary">Salvar Projeto</button>
+                </div>
+            </form>
         </div>
     </div>
 
     <div class="modal hidden" id="link-project-modal">
         <div class="modal__overlay" data-action="close-link-project-modal"></div>
         <div class="modal__content">
+            <div class="modal__header">
+                <h3 id="link-project-modal-title">Vincular Tarefa ao Projeto</h3>
+                <button type="button" class="modal__close" data-action="close-link-project-modal">&times;</button>
             </div>
+            <div class="modal__body">
+
+                <form id="link-project-existing-form">
+                    <div class="form-group">
+                        <label for="link-project-select" class="form-label">Selecionar Projeto Existente</label>
+                        <select id="link-project-select" class="form-control" required>
+                            <option value="">Selecione um projeto...</option>
+                            </select>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Vincular Projeto</button>
+                </form>
+
+                <div style="text-align: center; margin: var(--space-16) 0; color: var(--color-text-secondary); font-weight: var(--font-weight-medium);">
+                    ou
+                </div>
+
+                <form id="link-project-new-form">
+                    <div class="form-group">
+                        <label for="link-new-project-name" class="form-label">Criar Novo Projeto e Vincular</label>
+                        <input type="text" id="link-new-project-name" class="form-control" required maxlength="100" placeholder="Nome do novo projeto...">
+                    </div>
+                    <button type="submit" class="btn btn--secondary btn--full-width">Criar e Vincular</button>
+                </form>
+            </div>
+        </div>
     </div>
 
     <script src="js/app.js" type="module"></script>

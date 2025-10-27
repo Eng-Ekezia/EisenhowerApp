@@ -9,7 +9,6 @@ import { dataService } from './services/data-service.js';
 import { archiveService } from './services/archive-service.js';
 import { taskService } from './services/task-service.js';
 import { projectService } from './services/project-service.js';
-// NOVO: Importa o novo serviço
 import { projectArchiveService } from './services/project-archive-service.js';
 
 
@@ -41,33 +40,25 @@ function render() {
         projectsView.render(state, eventHandlers);
     }
     
-    // ATUALIZADO: Renderiza ambos os históricos de arquivamento a cada mudança de estado
     const archivedTasks = archiveService.getArchivedTasks();
     matrixView.renderArchivedTasks(archivedTasks, eventHandlers);
     projectsView.renderArchivedProjects(state.archivedProjects, eventHandlers);
 }
 
 function bindStaticEvents() {
+    // ... (Seletores existentes: sheet, helpBtn, statsBtn, etc.) ...
     const sheet = document.getElementById('sheet-menu');
     const openBtn = document.getElementById('menu-btn');
     const closeTriggers = document.querySelectorAll('[data-action="close-sheet"]');
     
     const helpBtn = document.getElementById('sheet-help-btn');
-    const helpModal = document.getElementById('help-modal');
-    
     const statsBtn = document.getElementById('sheet-stats-btn');
-    const statsModal = document.getElementById('stats-modal');
-
     const archiveBtn = document.getElementById('sheet-archive-btn');
-    const archiveModal = document.getElementById('archive-modal');
-    
-    // NOVO: Seleciona o novo botão
     const projectArchiveBtn = document.getElementById('sheet-project-archive-btn');
 
     const exportBtn = document.getElementById('sheet-export-btn');
     const importBtn = document.getElementById('sheet-import-btn');
     const fileInput = document.getElementById('import-file-input');
-
     const viewToggleButton = document.getElementById('sheet-view-toggle-btn');
     
     const navButtons = document.querySelectorAll('.segmented-control__button');
@@ -101,23 +92,30 @@ function bindStaticEvents() {
         const modal = document.getElementById(modalId);
         if (!modal) return;
         
-        if(openHandler) openHandler(modal);
+        // Permite uma função de setup ao abrir
+        if(openHandler) openHandler(modal); 
 
-        modal.querySelectorAll(`[data-action="close-${modalId}"]`).forEach(trigger => {
+        modal.querySelectorAll(`[data-action^="close-${modalId}"]`).forEach(trigger => {
             trigger.addEventListener('click', () => modal.classList.add('hidden'));
         });
+        
+        // Fecha ao clicar no overlay
+        const overlay = modal.querySelector('.modal__overlay');
+        if (overlay && overlay.dataset.action === `close-${modalId}`) {
+             overlay.addEventListener('click', () => modal.classList.add('hidden'));
+        }
     }
 
     // --- CONFIGURAÇÃO DOS MODAIS EXISTENTES ---
     setupModal('help-modal', (modal) => {
-        helpBtn.addEventListener('click', () => {
+        if (helpBtn) helpBtn.addEventListener('click', () => {
             modal.classList.remove('hidden');
             closeSheet();
         });
     });
 
     setupModal('stats-modal', (modal) => {
-        statsBtn.addEventListener('click', () => {
+        if (statsBtn) statsBtn.addEventListener('click', () => {
             const { tasks } = getState();
             const stats = dataService.calculateStats(tasks);
             matrixView.displayStats(stats);
@@ -127,22 +125,17 @@ function bindStaticEvents() {
     });
 
     setupModal('archive-modal', (modal) => {
-        archiveBtn.addEventListener('click', () => {
-            // A renderização já é tratada pelo loop render()
+        if (archiveBtn) archiveBtn.addEventListener('click', () => {
             modal.classList.remove('hidden');
             closeSheet();
         });
     });
     
-    // NOVO: Configura o modal de projetos arquivados
     setupModal('project-archive-modal', (modal) => {
-        if (projectArchiveBtn) {
-            projectArchiveBtn.addEventListener('click', () => {
-                // A renderização já é tratada pelo loop render()
-                modal.classList.remove('hidden');
-                closeSheet();
-            });
-        }
+        if (projectArchiveBtn) projectArchiveBtn.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+            closeSheet();
+        });
     });
     
     // --- LÓGICA DO MODAL DE PROJETO (CRIAR E EDITAR) ---
@@ -152,22 +145,20 @@ function bindStaticEvents() {
         const modalTitle = document.getElementById('project-modal-title');
         const nameInput = document.getElementById('project-name');
         const descriptionInput = document.getElementById('project-description');
-        let editingProjectId = null; // Variável para rastrear o ID do projeto em edição
+        let editingProjectId = null;
 
-        // Handler para ABRIR O MODAL NO MODO DE CRIAÇÃO
         eventHandlers.onShowAddProjectModal = () => {
-            editingProjectId = null; // Garante que não estamos em modo de edição
+            editingProjectId = null; 
             projectForm.reset();
             modalTitle.textContent = 'Novo Projeto';
             projectModal.classList.remove('hidden');
         };
 
-        // NOVO HANDLER: ABRIR O MODAL NO MODO DE EDIÇÃO
         eventHandlers.onShowEditProjectModal = (projectId) => {
             const { projects } = getState();
             const project = projects.find(p => p.id === projectId);
             if (project) {
-                editingProjectId = projectId; // Define o ID do projeto que estamos editando
+                editingProjectId = projectId; 
                 modalTitle.textContent = 'Editar Projeto';
                 nameInput.value = project.name;
                 descriptionInput.value = project.description;
@@ -175,12 +166,8 @@ function bindStaticEvents() {
             }
         };
         
-        // Handler para FECHAR o modal
-        projectModal.querySelectorAll('[data-action="close-project-modal"]').forEach(trigger => {
-            trigger.addEventListener('click', () => projectModal.classList.add('hidden'));
-        });
+        setupModal('project-modal'); // Registra os botões de fechar
 
-        // Handler para o SUBMIT do formulário (agora lida com ambos os casos)
         projectForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const projectData = {
@@ -189,10 +176,8 @@ function bindStaticEvents() {
             };
 
             if (editingProjectId) {
-                // Se estivermos editando, chama o handler de atualização
                 eventHandlers.onUpdateProject(editingProjectId, projectData);
             } else {
-                // Caso contrário, chama o handler para salvar um novo projeto
                 eventHandlers.onSaveNewProject(projectData);
             }
 
@@ -202,7 +187,73 @@ function bindStaticEvents() {
         });
     }
 
+    // --- NOVO: LÓGICA DO MODAL DE VINCULAR TAREFA ---
+    const linkProjectModal = document.getElementById('link-project-modal');
+    if (linkProjectModal) {
+        const selectElement = document.getElementById('link-project-select');
+        const existingForm = document.getElementById('link-project-existing-form');
+        const newForm = document.getElementById('link-project-new-form');
+        const newProjectNameInput = document.getElementById('link-new-project-name');
+        let currentTaskId = null; // Para guardar o ID da tarefa a ser vinculada
 
+        // Implementação do handler que o task-card chama
+        eventHandlers.onShowLinkProjectModal = (taskId) => {
+            const { projects } = getState();
+            currentTaskId = taskId; // Guarda o ID da tarefa
+
+            // Limpa e popula o select
+            selectElement.innerHTML = '<option value="">Selecione um projeto...</option>'; // Opção padrão
+            projects
+                .filter(p => p.status !== 'archived') // Exclui arquivados
+                .sort((a,b) => a.name.localeCompare(b.name)) // Ordena por nome
+                .forEach(project => {
+                    const option = document.createElement('option');
+                    option.value = project.id;
+                    option.textContent = project.name;
+                    selectElement.appendChild(option);
+                });
+            
+            // Reseta os formulários
+            existingForm.reset();
+            newForm.reset();
+            
+            // Exibe o modal
+            linkProjectModal.classList.remove('hidden');
+        };
+
+        // Registra os botões de fechar do modal
+        setupModal('link-project-modal');
+
+        // Handler para vincular a um projeto existente
+        existingForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const selectedProjectId = selectElement.value;
+            if (selectedProjectId && currentTaskId) {
+                eventHandlers.onLinkTaskToProject(currentTaskId, selectedProjectId);
+                linkProjectModal.classList.add('hidden'); // Fecha o modal
+            } else if (!selectedProjectId) {
+                alert('Por favor, selecione um projeto.');
+            }
+        });
+
+        // Handler para criar um novo projeto e vincular
+        newForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const newProjectName = newProjectNameInput.value.trim();
+            if (newProjectName && currentTaskId) {
+                // Chama o handler que cria E vincula
+                const success = eventHandlers.onSaveNewProjectAndLinkTask(currentTaskId, newProjectName);
+                if (success) { // Só fecha se a criação/vinculação der certo
+                     linkProjectModal.classList.add('hidden'); // Fecha o modal
+                }
+            } else if (!newProjectName) {
+                 alert('Por favor, digite o nome do novo projeto.');
+            }
+        });
+    }
+
+
+    // --- Importação / Exportação ---
     if (exportBtn) {
         exportBtn.addEventListener('click', () => {
             dataService.exportTasks();
@@ -228,14 +279,13 @@ function bindStaticEvents() {
                         projectService.saveProjects(importedData.projects);
                         taskService.saveTasks(importedData.activeTasks);
                         archiveService.saveArchivedTasks(importedData.archivedTasks);
-                        // NOVO: Salva os projetos arquivados importados
                         projectArchiveService.saveArchivedProjects(importedData.archivedProjects);
                         
                         setState({ 
                             projects: importedData.projects,
                             tasks: importedData.activeTasks,
                             archivedTasks: importedData.archivedTasks,
-                            archivedProjects: importedData.archivedProjects // NOVO: Atualiza o estado
+                            archivedProjects: importedData.archivedProjects 
                         });
                         
                         alert('Dados importados com sucesso!');
@@ -249,6 +299,7 @@ function bindStaticEvents() {
         });
     }
 
+    // --- Botões "Adicionar Tarefa" nos quadrantes ---
     document.querySelectorAll('.add-task-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const quadrant = btn.closest('.quadrant').dataset.quadrant;
@@ -256,31 +307,35 @@ function bindStaticEvents() {
         });
     });
     
+    // --- Drag and Drop ---
     matrixView.bindDragAndDropEvents(eventHandlers);
 }
 
 function init() {
     subscribe(render);
     bindStaticEvents();
-    initController();
+    initController(); // Agora não carrega mais dados, apenas inicializa o controller
 
     // Carrega todos os dados iniciais do localStorage
     const initialTasks = taskService.getTasks();
     const initialArchivedTasks = archiveService.getArchivedTasks();
     const initialProjects = projectService.getProjects();
-    // NOVO: Carrega os projetos arquivados
     const initialArchivedProjects = projectArchiveService.getArchivedProjects();
     
+    // Define o estado inicial da aplicação
     setState({
         tasks: initialTasks,
         archivedTasks: initialArchivedTasks,
-        projects: initialProjects,
-        archivedProjects: initialArchivedProjects, // NOVO: Define o estado inicial
+        projects: initialProjects.filter(p => p.status !== 'archived'), // Apenas projetos ativos no estado principal
+        archivedProjects: initialArchivedProjects, 
         activeView: 'matrix',
-        viewingProjectId: null
+        viewingProjectId: null,
+        matrixViewMode: 'grid' // Ou o último modo salvo, se implementado
     });
     
+    // Inicia o serviço de notificação
     notificationService.start(() => getState().tasks);
 }
 
+// Inicia a aplicação
 init();
