@@ -62,17 +62,17 @@ function createSubtaskElement(taskId, subtask, eventHandlers) {
 export function createTaskCard(task, projects, eventHandlers) {
     const taskEl = document.getElementById('task-template').content.cloneNode(true);
     
-    // --- Seletores da Nova Estrutura ---
+    // --- Seletores da Estrutura v2 ---
     const taskDiv = taskEl.querySelector('.task');
-    const taskHeader = taskEl.querySelector('.task__header');
     const dragHandle = taskEl.querySelector('.task__drag-handle');
     const checkbox = taskEl.querySelector('.task__checkbox');
     const textSpan = taskEl.querySelector('.task__text');
+    const expandBtn = taskEl.querySelector('.task__expand-btn');
+    
+    // Seletores do Corpo Expansível
     const linkProjectBtn = taskEl.querySelector('.task__link-project-btn');
     const dueDateDiv = taskEl.querySelector('.task__due-date');
     const dateInput = taskEl.querySelector('.task__date-input');
-    
-    // Seletores do Corpo Expansível
     const metaContainer = taskEl.querySelector('.task__meta');
     const creationDateSpan = taskEl.querySelector('.task__creation-date');
     const subtaskList = taskEl.querySelector('.subtask-list');
@@ -85,6 +85,7 @@ export function createTaskCard(task, projects, eventHandlers) {
     const archiveBtn = taskEl.querySelector('.task__archive');
 
     // --- Configuração Inicial (Estado) ---
+    // taskDiv.setAttribute('draggable', 'true'); // Removido do container principal
     taskDiv.setAttribute('data-task-id', task.id);
     textSpan.textContent = task.text;
 
@@ -106,9 +107,6 @@ export function createTaskCard(task, projects, eventHandlers) {
             projectBadge.title = `Projeto: ${project.name}`;
             metaContainer.prepend(projectBadge);
         }
-    } else {
-        // Se não houver projeto, o botão de vincular fica mais destacado
-        linkProjectBtn.classList.add('attention'); // (Podemos estilizar .attention depois)
     }
 
     if (task.completed) {
@@ -151,19 +149,20 @@ export function createTaskCard(task, projects, eventHandlers) {
     dateInput.addEventListener('blur', saveDate);
     dateInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDate(); });
 
-    // --- LÓGICA DO ACORDEÃO (PASSO 3) ---
+    // --- LÓGICA DO ACORDEÃO (PASSO 3.3) ---
 
     // 1. Lógica de Arrastar (movida para o 'handle')
     dragHandle.addEventListener('dragstart', (e) => {
-        e.stopPropagation(); // Impede o header de acionar o acordeão
+        e.stopPropagation(); // Impede qualquer outro evento de clique
         taskDiv.classList.add('dragging');
         e.dataTransfer.setData('text/plain', task.id);
         e.dataTransfer.effectAllowed = 'move';
     });
     dragHandle.addEventListener('dragend', () => taskDiv.classList.remove('dragging'));
 
-    // 2. Lógica de Expandir/Colapsar (no header)
-    taskHeader.addEventListener('click', () => {
+    // 2. Lógica de Expandir/Colapsar (movida para o 'expandBtn')
+    expandBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); // Garante que só este evento ocorra
         taskDiv.classList.toggle('is-expanded');
     });
 
@@ -172,14 +171,16 @@ export function createTaskCard(task, projects, eventHandlers) {
     
     checkbox.addEventListener('click', stopPropagationOnClick);
     textSpan.addEventListener('click', stopPropagationOnClick);
+    dragHandle.addEventListener('click', stopPropagationOnClick);
+    linkProjectBtn.addEventListener('click', stopPropagationOnClick);
+    
     dueDateDiv.addEventListener('click', (e) => {
-        e.stopPropagation(); // Impede o acordeão
+        e.stopPropagation();
         dueDateDiv.classList.add('hidden');
         dateInput.classList.remove('hidden');
         dateInput.focus();
     });
     dateInput.addEventListener('click', stopPropagationOnClick);
-    dragHandle.addEventListener('click', stopPropagationOnClick); // Garante que clicar no handle só arraste
 
     // --- Lógica dos Botões de Ação ---
     
