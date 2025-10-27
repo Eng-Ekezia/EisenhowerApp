@@ -4,13 +4,11 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-base);
     padding: var(--space-12);
+    /* MODIFICADO: O card agora é um container flexível vertical */
     display: flex;
-    flex-wrap: wrap; 
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-8); /* Adiciona um espaço entre os itens principais */
+    flex-direction: column;
+    gap: 0; /* O espaçamento será controlado pelo margin-top do body */
     transition: all var(--duration-normal) var(--ease-standard);
-    cursor: move;
     position: relative;
     touch-action: manipulation;
 }
@@ -34,19 +32,46 @@
     text-decoration: line-through;
 }
 
-/* NOVO: Contêiner principal para checkbox, texto e metadados */
-.task__main {
-    flex-grow: 1; /* Permite que ele cresça e ocupe o espaço */
-    flex-basis: 70%; /* Começa com uma largura base de 70% */
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
+/* =================================================================== */
+/* -----------      NOVOS ESTILOS DO ACORDEÃO (HEADER)    ----------- */
+/* =================================================================== */
 
-.task__content {
+.task__header {
     display: flex;
     align-items: center;
     gap: var(--space-8);
+    width: 100%;
+    cursor: pointer; /* O header inteiro é clicável para expandir */
+}
+
+.task__drag-handle {
+    background: none;
+    border: none;
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    cursor: grab;
+    opacity: 0.5;
+    transition: all var(--duration-fast) var(--ease-standard);
+}
+.task__drag-handle:hover {
+    opacity: 1;
+    background-color: var(--color-secondary);
+}
+.task__drag-handle svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+.task.dragging .task__drag-handle {
+    cursor: grabbing;
+}
+
+.task__main-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    flex-grow: 1; /* Ocupa o espaço central */
 }
 
 .task__checkbox {
@@ -54,7 +79,7 @@
     height: 20px;
     cursor: pointer;
     accent-color: var(--color-primary);
-    flex-shrink: 0; /* Impede que o checkbox encolha */
+    flex-shrink: 0;
 }
 
 .task__text {
@@ -67,17 +92,24 @@
     padding: var(--space-4);
     transition: background-color var(--duration-fast) var(--ease-standard);
     min-height: 24px;
+    cursor: text; /* Indica que o texto é editável */
 }
 
 .task__text:focus {
     background-color: var(--color-secondary);
 }
 
-/* NOVO: Contêiner para a data de vencimento e outras ações laterais */
-.task__aside {
-    flex-shrink: 0; /* Impede que este contêiner encolha */
+.task__header-actions {
     display: flex;
     align-items: center;
+    flex-shrink: 0; /* Impede que as ações encolham */
+    gap: var(--space-4);
+}
+
+/* Usa o estilo de .btn--icon que acabámos de definir */
+.task__link-project-btn {
+    width: 28px;
+    height: 28px;
 }
 
 .task__due-date {
@@ -98,15 +130,39 @@
     height: 20px;
 }
 
-/* Estilo para a data de criação e badge */
+/* =================================================================== */
+/* -----------    NOVOS ESTILOS DO ACORDEÃO (BODY)      ----------- */
+/* =================================================================== */
+
+.task__body_expandable {
+    /* ESTADO COLAPSADO (PADRÃO) */
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 0;
+    padding-left: 28px; /* Alinha com o texto (considerando a alça) */
+    transition: all 0.3s var(--ease-standard);
+}
+
+.task.is-expanded .task__body_expandable {
+    /* ESTADO EXPANDIDO */
+    max-height: 500px; /* Valor arbitrário alto */
+    opacity: 1;
+    margin-top: var(--space-12);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border);
+}
+
+/* Estilo para a data de criação e badge (dentro do body) */
 .task__meta {
     width: 100%;
-    padding-left: 28px; /* Alinha com o texto, considerando o checkbox */
-    margin-top: var(--space-4);
+    margin-top: 0; /* Resetado */
+    padding-left: 28px; /* Alinha com as subtarefas */
     display: flex;
-    flex-direction: column; /* Empilha o badge e a data */
+    flex-direction: column;
     align-items: flex-start;
     gap: var(--space-4);
+    margin-bottom: var(--space-12);
 }
 
 .task__creation-date {
@@ -115,7 +171,7 @@
     font-style: italic;
 }
 
-/* Botões de Ação (Excluir e Arquivar) */
+/* Botões de Ação (Excluir e Arquivar) - Sem alteração de lógica */
 .task__delete, .task__archive {
     position: absolute;
     top: -8px;
@@ -130,44 +186,38 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    /* ESTADO INICIAL: Escondido e reduzido */
     opacity: 0;
     transform: scale(0.5);
     transition: all 0.2s ease-in-out;
 }
 
-/* GATILHO: Mostra o botão visível (seja delete ou archive) quando o mouse está sobre o card */
 .task:hover .task__delete:not(.hidden),
 .task:hover .task__archive:not(.hidden) {
     opacity: 1;
     transform: scale(1);
 }
 
-/* Cor específica para o botão de excluir */
 .task__delete {
     background-color: var(--color-error);
 }
 
-/* Cor específica para o botão de arquivar */
 .task__archive {
     background-color: var(--color-success);
 }
 
-/* Efeito de hover para ambos os botões */
 .task__delete:hover, .task__archive:hover {
     transform: scale(1.15);
 }
 
-/* Tamanho do ícone para ambos os botões */
 .task__delete svg, .task__archive svg {
     width: 14px;
     height: 14px;
 }
 
-/* Seção de Subtarefas */
+/* Seção de Subtarefas (dentro do body) */
 .subtask-section {
     width: 100%;
-    flex-basis: 100%; /* Garante que ocupe a largura total */
+    flex-basis: 100%;
     margin-top: var(--space-8);
     padding-top: var(--space-8);
     padding-left: 28px; /* Alinha com o texto da tarefa principal */
