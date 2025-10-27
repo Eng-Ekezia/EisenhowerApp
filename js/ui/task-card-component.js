@@ -47,7 +47,6 @@ function createSubtaskElement(taskId, subtask, eventHandlers) {
     subtaskDeleteBtn.title = 'Excluir subtarefa';
     subtaskDeleteBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" /></svg>`;
     
-    // Lógica simplificada: Apenas chama o handler. A renderização principal cuidará do resto.
     subtaskDeleteBtn.addEventListener('click', () => {
         eventHandlers.onDeleteSubtask(taskId, subtask.id);
     });    
@@ -63,19 +62,31 @@ function createSubtaskElement(taskId, subtask, eventHandlers) {
 export function createTaskCard(task, projects, eventHandlers) {
     const taskEl = document.getElementById('task-template').content.cloneNode(true);
     
+    // --- Seletores da Nova Estrutura ---
     const taskDiv = taskEl.querySelector('.task');
+    const taskHeader = taskEl.querySelector('.task__header');
+    const dragHandle = taskEl.querySelector('.task__drag-handle');
     const checkbox = taskEl.querySelector('.task__checkbox');
     const textSpan = taskEl.querySelector('.task__text');
-    const deleteBtn = taskEl.querySelector('.task__delete');
-    const archiveBtn = taskEl.querySelector('.task__archive');
-    const creationDateSpan = taskEl.querySelector('.task__creation-date');
+    const linkProjectBtn = taskEl.querySelector('.task__link-project-btn');
     const dueDateDiv = taskEl.querySelector('.task__due-date');
     const dateInput = taskEl.querySelector('.task__date-input');
+    
+    // Seletores do Corpo Expansível
+    const metaContainer = taskEl.querySelector('.task__meta');
+    const creationDateSpan = taskEl.querySelector('.task__creation-date');
     const subtaskList = taskEl.querySelector('.subtask-list');
     const addSubtaskPlaceholderBtn = taskEl.querySelector('.add-subtask-placeholder-btn');
     const addSubtaskForm = taskEl.querySelector('.add-subtask-form');
     const addSubtaskInput = taskEl.querySelector('.add-subtask-input');
-    const metaContainer = taskEl.querySelector('.task__meta'); // Pegamos o container de metadados
+
+    // Seletores dos Botões de Ação
+    const deleteBtn = taskEl.querySelector('.task__delete');
+    const archiveBtn = taskEl.querySelector('.task__archive');
+
+    // --- Configuração Inicial (Estado) ---
+    taskDiv.setAttribute('data-task-id', task.id);
+    textSpan.textContent = task.text;
 
     if (task.dueDate && isToday(new Date(task.dueDate))) {
         taskDiv.classList.add('due-today');
@@ -93,14 +104,12 @@ export function createTaskCard(task, projects, eventHandlers) {
             projectBadge.className = 'task__project-badge';
             projectBadge.textContent = project.name;
             projectBadge.title = `Projeto: ${project.name}`;
-            // Inserimos o badge no início do container de metadados
             metaContainer.prepend(projectBadge);
         }
+    } else {
+        // Se não houver projeto, o botão de vincular fica mais destacado
+        linkProjectBtn.classList.add('attention'); // (Podemos estilizar .attention depois)
     }
-
-    taskDiv.setAttribute('draggable', 'true');
-    taskDiv.setAttribute('data-task-id', task.id);
-    textSpan.textContent = task.text;
 
     if (task.completed) {
         taskDiv.classList.add('completed');
@@ -116,21 +125,15 @@ export function createTaskCard(task, projects, eventHandlers) {
         creationDateSpan.textContent = `Criada em: ${formatDate(task.createdAt)}`;
     }
 
+    // --- Lógica da Data de Vencimento ---
     const calendarIcon = `<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-18 0v-7.5A2.25 2.25 0 0 1 5.25 9h13.5A2.25 2.25 0 0 1 21 11.25v7.5m-9-6h.008v.008H12v-.008ZM12 15h.008v.008H12V15Zm0 2.25h.008v.008H12v-.008ZM9.75 15h.008v.008H9.75V15Zm0 2.25h.008v.008H9.75v-.008ZM7.5 15h.008v.008H7.5V15Zm0 2.25h.008v.008H7.5v-.008Zm6.75-4.5h.008v.008h-.008v-.008Zm0 2.25h.008v.008h-.008V15Zm0 2.25h.008v.008h-.008v-.008Zm2.25-4.5h.008v.008H16.5v-.008Zm0 2.25h.008v.008H16.5V15Z" /></svg>`;
     
     if (task.dueDate) {
-        //dueDateDiv.innerHTML = `<span>${new Date(task.dueDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>`;
         dueDateDiv.innerHTML = `<span>${formatDateShort(task.dueDate)}</span>`;
         dateInput.value = task.dueDate;
     } else {
         dueDateDiv.innerHTML = calendarIcon;
     }
-
-    dueDateDiv.addEventListener('click', () => {
-        dueDateDiv.classList.add('hidden');
-        dateInput.classList.remove('hidden');
-        dateInput.focus();
-    });
 
     const saveDate = () => {
         const newDate = dateInput.value;
@@ -138,7 +141,6 @@ export function createTaskCard(task, projects, eventHandlers) {
             eventHandlers.onUpdate(task.id, { dueDate: newDate || null });
         }
         if (newDate) {
-            //dueDateDiv.innerHTML = `<span>${new Date(newDate).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}</span>`;
             dueDateDiv.innerHTML = `<span>${formatDateShort(newDate)}</span>`;
         } else {
             dueDateDiv.innerHTML = calendarIcon;
@@ -149,21 +151,54 @@ export function createTaskCard(task, projects, eventHandlers) {
     dateInput.addEventListener('blur', saveDate);
     dateInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') saveDate(); });
 
-    checkbox.addEventListener('change', () => eventHandlers.onToggleComplete(task.id));
-    deleteBtn.addEventListener('click', () => eventHandlers.onDelete(task.id));
-    archiveBtn.addEventListener('click', () => eventHandlers.onArchive(task.id));
-    
-    taskDiv.addEventListener('dragstart', (e) => {
+    // --- LÓGICA DO ACORDEÃO (PASSO 3) ---
+
+    // 1. Lógica de Arrastar (movida para o 'handle')
+    dragHandle.addEventListener('dragstart', (e) => {
+        e.stopPropagation(); // Impede o header de acionar o acordeão
         taskDiv.classList.add('dragging');
         e.dataTransfer.setData('text/plain', task.id);
         e.dataTransfer.effectAllowed = 'move';
     });
-    taskDiv.addEventListener('dragend', () => taskDiv.classList.remove('dragging'));
+    dragHandle.addEventListener('dragend', () => taskDiv.classList.remove('dragging'));
 
+    // 2. Lógica de Expandir/Colapsar (no header)
+    taskHeader.addEventListener('click', () => {
+        taskDiv.classList.toggle('is-expanded');
+    });
+
+    // 3. Lógica de Parar Propagação (nos elementos interativos)
+    const stopPropagationOnClick = (e) => e.stopPropagation();
+    
+    checkbox.addEventListener('click', stopPropagationOnClick);
+    textSpan.addEventListener('click', stopPropagationOnClick);
+    dueDateDiv.addEventListener('click', (e) => {
+        e.stopPropagation(); // Impede o acordeão
+        dueDateDiv.classList.add('hidden');
+        dateInput.classList.remove('hidden');
+        dateInput.focus();
+    });
+    dateInput.addEventListener('click', stopPropagationOnClick);
+    dragHandle.addEventListener('click', stopPropagationOnClick); // Garante que clicar no handle só arraste
+
+    // --- Lógica dos Botões de Ação ---
+    
+    // Botão de Vincular Projeto
+    linkProjectBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        // Este handler será implementado na Funcionalidade 2
+        eventHandlers.onShowLinkProjectModal(task.id);
+    });
+
+    // Botões de Checkbox, Excluir, Arquivar
+    checkbox.addEventListener('change', () => eventHandlers.onToggleComplete(task.id));
+    deleteBtn.addEventListener('click', () => eventHandlers.onDelete(task.id));
+    archiveBtn.addEventListener('click', () => eventHandlers.onArchive(task.id));
+    
+    // Edição de Texto (Blur/Enter)
     textSpan.addEventListener('focus', () => {
         taskDiv.classList.add('is-editing');
     });
-
     textSpan.addEventListener('blur', () => {
         taskDiv.classList.remove('is-editing');
         const newText = textSpan.textContent.trim();
@@ -171,7 +206,6 @@ export function createTaskCard(task, projects, eventHandlers) {
             eventHandlers.onUpdate(task.id, { text: newText });
         }
     });
-
     textSpan.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -179,6 +213,7 @@ export function createTaskCard(task, projects, eventHandlers) {
         }
     });
 
+    // --- Lógica das Subtarefas (Inalterada) ---
     if (task.subtasks) {
         task.subtasks.forEach(subtask => {
             const subtaskEl = createSubtaskElement(task.id, subtask, eventHandlers);
