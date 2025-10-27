@@ -4,10 +4,9 @@
     border: 1px solid var(--color-border);
     border-radius: var(--radius-base);
     padding: var(--space-12);
-    /* MODIFICADO: O card agora é um container flexível vertical */
     display: flex;
     flex-direction: column;
-    gap: 0; /* O espaçamento será controlado pelo margin-top do body */
+    gap: 0;
     transition: all var(--duration-normal) var(--ease-standard);
     position: relative;
     touch-action: manipulation;
@@ -33,7 +32,7 @@
 }
 
 /* =================================================================== */
-/* -----------      NOVOS ESTILOS DO ACORDEÃO (HEADER)    ----------- */
+/* -----------      NOVOS ESTILOS DO ACORDEÃO v2 (HEADER)   ----------- */
 /* =================================================================== */
 
 .task__header {
@@ -41,7 +40,7 @@
     align-items: center;
     gap: var(--space-8);
     width: 100%;
-    cursor: pointer; /* O header inteiro é clicável para expandir */
+    cursor: default; 
 }
 
 .task__drag-handle {
@@ -92,21 +91,64 @@
     padding: var(--space-4);
     transition: background-color var(--duration-fast) var(--ease-standard);
     min-height: 24px;
-    cursor: text; /* Indica que o texto é editável */
+    cursor: text;
 }
 
 .task__text:focus {
     background-color: var(--color-secondary);
 }
 
-.task__header-actions {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0; /* Impede que as ações encolham */
-    gap: var(--space-4);
+.task__expand-btn {
+    flex-shrink: 0; /* Impede o botão de encolher */
+    /* Estilo herdado do .btn--icon */
+}
+.task__expand-btn svg {
+    transition: transform 0.2s var(--ease-standard);
+}
+/* Rotação do ícone ao expandir */
+.task.is-expanded .task__expand-btn svg {
+    transform: rotate(90deg);
 }
 
-/* Usa o estilo de .btn--icon que acabámos de definir */
+/* =================================================================== */
+/* -----------    NOVOS ESTILOS DO ACORDEÃO v2 (BODY)     ----------- */
+/* =================================================================== */
+
+.task__body_expandable {
+    /* ESTADO COLAPSADO (PADRÃO) */
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 0;
+    transition: all 0.3s var(--ease-standard);
+}
+
+.task.is-expanded .task__body_expandable {
+    /* ESTADO EXPANDIDO */
+    max-height: 500px;
+    opacity: 1;
+    margin-top: var(--space-12);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border);
+    
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: space-between; /* Mantém a separação */
+    align-items: center; 
+    gap: var(--space-8);
+}
+
+/* Ações (Vincular, Data) */
+.task__body-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding-left: 28px; 
+    
+    /* CORREÇÃO DE LAYOUT (SEU FEEDBACK) */
+    order: 2; /* Ficará na direita */
+}
+
 .task__link-project-btn {
     width: 28px;
     height: 28px;
@@ -130,48 +172,30 @@
     height: 20px;
 }
 
-/* =================================================================== */
-/* -----------    NOVOS ESTILOS DO ACORDEÃO (BODY)      ----------- */
-/* =================================================================== */
-
-.task__body_expandable {
-    /* ESTADO COLAPSADO (PADRÃO) */
-    max-height: 0;
-    overflow: hidden;
-    opacity: 0;
-    margin-top: 0;
-    padding-left: 28px; /* Alinha com o texto (considerando a alça) */
-    transition: all 0.3s var(--ease-standard);
-}
-
-.task.is-expanded .task__body_expandable {
-    /* ESTADO EXPANDIDO */
-    max-height: 500px; /* Valor arbitrário alto */
-    opacity: 1;
-    margin-top: var(--space-12);
-    padding-top: var(--space-12);
-    border-top: 1px solid var(--color-border);
-}
-
-/* Estilo para a data de criação e badge (dentro do body) */
+/* Meta (Criação, Badge) */
 .task__meta {
-    width: 100%;
-    margin-top: 0; /* Resetado */
-    padding-left: 28px; /* Alinha com as subtarefas */
+    width: auto; 
+    margin-top: 0;
+    padding-left: 28px;
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-4);
-    margin-bottom: var(--space-12);
+    flex-direction: row; 
+    align-items: center; 
+    gap: var(--space-8); 
+    margin-bottom: 0; 
+    
+    /* CORREÇÃO DE LAYOUT (SEU FEEDBACK) */
+    order: 1; /* Ficará na esquerda */
+    /* margin-right: auto; -> Removido pois 'space-between' cuidará disso */
 }
 
 .task__creation-date {
     font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     font-style: italic;
+    white-space: nowrap; 
 }
 
-/* Botões de Ação (Excluir e Arquivar) - Sem alteração de lógica */
+/* Botões de Ação (Excluir e Arquivar) */
 .task__delete, .task__archive {
     position: absolute;
     top: -8px;
@@ -216,10 +240,13 @@
 
 /* Seção de Subtarefas (dentro do body) */
 .subtask-section {
-    width: 100%;
     flex-basis: 100%;
+    width: 100%;
     margin-top: var(--space-8);
     padding-top: var(--space-8);
-    padding-left: 28px; /* Alinha com o texto da tarefa principal */
+    padding-left: 28px; 
     border-top: 1px solid var(--color-border);
+
+    /* CORREÇÃO DE LAYOUT (SEU FEEDBACK) */
+    order: 3; /* Ficará na linha de baixo */
 }
