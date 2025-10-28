@@ -61,6 +61,10 @@ function bindStaticEvents() {
     const fileInput = document.getElementById('import-file-input');
     const viewToggleButton = document.getElementById('sheet-view-toggle-btn');
     
+    // NOVO: Seletores para botões de impressão
+    const printAllBtn = document.getElementById('print-all-quadrants');
+    //const printSeparateBtn = document.getElementById('print-separate-quadrants');
+    
     const navButtons = document.querySelectorAll('.segmented-control__button');
     navButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -298,14 +302,19 @@ function bindStaticEvents() {
             reader.readAsText(file);
         });
     }
-
-    // --- Botões "Adicionar Tarefa" nos quadrantes ---
-    document.querySelectorAll('.add-task-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-            const quadrant = btn.closest('.quadrant').dataset.quadrant;
-            matrixView.showTaskInput(quadrant, eventHandlers);
+    
+    // --- Lógica de Impressão ---
+    if (printAllBtn) {
+        printAllBtn.addEventListener('click', () => {
+            closeSheet();
+            // Espera a animação de 400ms do 'sheet' terminar
+            setTimeout(() => {
+                window.print();
+            }, 500);
         });
-    });
+    }
+    
+    
     
     // --- Drag and Drop ---
     matrixView.bindDragAndDropEvents(eventHandlers);
