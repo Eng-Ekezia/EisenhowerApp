@@ -1,0 +1,113 @@
+/* css/base/_print.css */
+
+@media print {
+    /* --- Configurações Globais de Impressão --- */
+    @page {
+        size: A4;
+        margin: 1.5cm; /* Margem da página */
+    }
+
+    body {
+        background-color: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt !important; /* ATUALIZADO */
+        line-height: 1.3 !important; /* ATUALIZADO */
+    }
+
+    /* --- Ocultar UI --- */
+    .header,
+    .sheet,
+    .add-task-btn,
+    .task__drag-handle,
+    .task__expand-btn,
+    .task__delete,
+    .task__archive,
+    .task__link-project-btn,
+    .add-subtask-placeholder-btn,
+    .add-subtask-form,
+    .subtask-delete-btn,
+    .task__body-actions, /* Oculta ações de data/projeto */
+    .task__meta, /* Oculta data de criação */
+    .task__body_expandable /* Oculta o corpo expansível */
+    {
+        display: none !important;
+    }
+
+    /* --- Otimização de Layout --- */
+    .main {
+        padding: 0 !important; /* ATUALIZADO */
+        min-height: auto !important; /* ATUALIZADO */
+    }
+    
+    .container {
+        max-width: 100% !important;
+        padding: 0 !important; /* ATUALIZADO */
+        margin: 0 !important; /* ATUALIZADO */
+    }
+
+    .matrix {
+        display: grid !important; /* Em vez de 'block' */
+        grid-template-columns: repeat(2, 1fr) !important; /* Força o 2x2 */
+        gap: 10px !important; /* Um pequeno espaço entre os grids */
+    }
+
+    .quadrant {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        border-radius: 0 !important;
+        min-height: auto !important;
+        page-break-inside: avoid !important;
+        margin-bottom: 0 !important; /* O 'gap' do grid agora cuida disso */
+    }
+
+    .quadrant__header {
+        background-color: #f0f0f0 !important;
+        color: #000 !important;
+        border-bottom: 1px solid #ccc !important; /* ATUALIZADO */
+        padding: 8px !important; /* ATUALIZADO */
+    }
+    
+    .quadrant__title {
+        font-size: 14pt !important; /* ATUALIZADO */
+        margin: 0 !important; /* ATUALIZADO */
+    }
+    .quadrant__subtitle {
+        font-size: 9pt !important; /* ATUALIZADO */
+        margin: 0 !important; /* ATUALIZADO */
+    }
+    
+    .quadrant__content {
+        padding: 5px 8px !important; /* ATUALIZADO */
+        background-color: transparent !important;
+    }
+    
+    .task-list {
+        gap: 2px !important; /* ATUALIZADO */
+        margin-bottom: 5px !important; /* ATUALIZADO */
+    }
+
+    /* --- Otimização da Tarefa --- */
+    .task {
+        box-shadow: none !important; /* ATUALIZADO */
+        border: none !important; /* ATUALIZADO */
+        border-bottom: 1px solid #eee !important; /* ATUALIZADO */
+        border-radius: 0 !important; /* ATUALIZADO */
+        padding: 4px !important; /* ATUALIZADO */
+        page-break-inside: avoid !important; /* ATUALIZADO */
+    }
+    
+    .task__header {
+        gap: 5px !important; /* ATUALIZADO */
+    }
+
+    .task__checkbox {
+        width: 14px !important; /* ATUALIZADO */
+        height: 14px !important; /* ATUALIZADO */
+    }
+    
+    .task__text {
+        color: #000 !important;
+        font-size: 10pt !important; /* ATUALIZADO */
+        padding: 0 !important; /* ATUALIZADO */
+    }
+}

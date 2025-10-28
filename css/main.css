@@ -5,6 +5,7 @@
 @import url("base/_base.css");
 @import url("base/_typography.css");
 
+
 /* --- Themes --- */
 @import url("themes/_dark-mode.css");
 
@@ -47,3 +48,6 @@
 @import url("responsive/_small-screen.css");
 @import url("responsive/_touch.css");
 @import url("responsive/_reduced-motion.css");
+
+/* --- Print --- */
+@import url("base/_print.css");
