@@ -46,7 +46,7 @@ function render() {
 }
 
 function bindStaticEvents() {
-    // ... (Seletores existentes: sheet, helpBtn, statsBtn, etc.) ...
+    // --- Seletores do Menu Lateral (Sheet) ---
     const sheet = document.getElementById('sheet-menu');
     const openBtn = document.getElementById('menu-btn');
     const closeTriggers = document.querySelectorAll('[data-action="close-sheet"]');
@@ -61,10 +61,10 @@ function bindStaticEvents() {
     const fileInput = document.getElementById('import-file-input');
     const viewToggleButton = document.getElementById('sheet-view-toggle-btn');
     
-    // NOVO: Seletores para botões de impressão
-    const printAllBtn = document.getElementById('print-all-quadrants');
-    //const printSeparateBtn = document.getElementById('print-separate-quadrants');
+    // Seletor de Impressão (Corrigido)
+    const printMatrixBtn = document.getElementById('print-matrix-btn');
     
+    // --- Navegação Principal (Matriz/Projetos) ---
     const navButtons = document.querySelectorAll('.segmented-control__button');
     navButtons.forEach(btn => {
         btn.addEventListener('click', () => {
@@ -72,6 +72,7 @@ function bindStaticEvents() {
         });
     });
 
+    // --- Lógica do Menu Lateral (Sheet) ---
     const openSheet = () => sheet.classList.add('is-open');
     const closeSheet = () => {
         sheet.classList.add('is-closing');
@@ -96,21 +97,19 @@ function bindStaticEvents() {
         const modal = document.getElementById(modalId);
         if (!modal) return;
         
-        // Permite uma função de setup ao abrir
         if(openHandler) openHandler(modal); 
 
         modal.querySelectorAll(`[data-action^="close-${modalId}"]`).forEach(trigger => {
             trigger.addEventListener('click', () => modal.classList.add('hidden'));
         });
         
-        // Fecha ao clicar no overlay
         const overlay = modal.querySelector('.modal__overlay');
         if (overlay && overlay.dataset.action === `close-${modalId}`) {
              overlay.addEventListener('click', () => modal.classList.add('hidden'));
         }
     }
 
-    // --- CONFIGURAÇÃO DOS MODAIS EXISTENTES ---
+    // --- CONFIGURAÇÃO DOS MODAIS (Ajuda, Stats, Arquivos) ---
     setupModal('help-modal', (modal) => {
         if (helpBtn) helpBtn.addEventListener('click', () => {
             modal.classList.remove('hidden');
@@ -170,7 +169,7 @@ function bindStaticEvents() {
             }
         };
         
-        setupModal('project-modal'); // Registra os botões de fechar
+        setupModal('project-modal'); 
 
         projectForm.addEventListener('submit', (e) => {
             e.preventDefault();
@@ -191,25 +190,23 @@ function bindStaticEvents() {
         });
     }
 
-    // --- NOVO: LÓGICA DO MODAL DE VINCULAR TAREFA ---
+    // --- LÓGICA DO MODAL DE VINCULAR TAREFA ---
     const linkProjectModal = document.getElementById('link-project-modal');
     if (linkProjectModal) {
         const selectElement = document.getElementById('link-project-select');
         const existingForm = document.getElementById('link-project-existing-form');
         const newForm = document.getElementById('link-project-new-form');
         const newProjectNameInput = document.getElementById('link-new-project-name');
-        let currentTaskId = null; // Para guardar o ID da tarefa a ser vinculada
+        let currentTaskId = null; 
 
-        // Implementação do handler que o task-card chama
         eventHandlers.onShowLinkProjectModal = (taskId) => {
             const { projects } = getState();
-            currentTaskId = taskId; // Guarda o ID da tarefa
+            currentTaskId = taskId; 
 
-            // Limpa e popula o select
-            selectElement.innerHTML = '<option value="">Selecione um projeto...</option>'; // Opção padrão
+            selectElement.innerHTML = '<option value="">Selecione um projeto...</option>'; 
             projects
-                .filter(p => p.status !== 'archived') // Exclui arquivados
-                .sort((a,b) => a.name.localeCompare(b.name)) // Ordena por nome
+                .filter(p => p.status !== 'archived') 
+                .sort((a,b) => a.name.localeCompare(b.name)) 
                 .forEach(project => {
                     const option = document.createElement('option');
                     option.value = project.id;
@@ -217,45 +214,37 @@ function bindStaticEvents() {
                     selectElement.appendChild(option);
                 });
             
-            // Reseta os formulários
             existingForm.reset();
             newForm.reset();
-            
-            // Exibe o modal
             linkProjectModal.classList.remove('hidden');
         };
 
-        // Registra os botões de fechar do modal
         setupModal('link-project-modal');
 
-        // Handler para vincular a um projeto existente
         existingForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const selectedProjectId = selectElement.value;
             if (selectedProjectId && currentTaskId) {
                 eventHandlers.onLinkTaskToProject(currentTaskId, selectedProjectId);
-                linkProjectModal.classList.add('hidden'); // Fecha o modal
+                linkProjectModal.classList.add('hidden'); 
             } else if (!selectedProjectId) {
                 alert('Por favor, selecione um projeto.');
             }
         });
 
-        // Handler para criar um novo projeto e vincular
         newForm.addEventListener('submit', (e) => {
             e.preventDefault();
             const newProjectName = newProjectNameInput.value.trim();
             if (newProjectName && currentTaskId) {
-                // Chama o handler que cria E vincula
                 const success = eventHandlers.onSaveNewProjectAndLinkTask(currentTaskId, newProjectName);
-                if (success) { // Só fecha se a criação/vinculação der certo
-                     linkProjectModal.classList.add('hidden'); // Fecha o modal
+                if (success) { 
+                     linkProjectModal.classList.add('hidden'); 
                 }
             } else if (!newProjectName) {
                  alert('Por favor, digite o nome do novo projeto.');
             }
         });
     }
-
 
     // --- Importação / Exportação ---
     if (exportBtn) {
@@ -303,18 +292,28 @@ function bindStaticEvents() {
         });
     }
     
-    // --- Lógica de Impressão ---
-    if (printAllBtn) {
-        printAllBtn.addEventListener('click', () => {
+    // --- Lógica de Impressão (Simplificada) ---
+    if (printMatrixBtn) {
+        printMatrixBtn.addEventListener('click', () => {
             closeSheet();
-            // Espera a animação de 400ms do 'sheet' terminar
             setTimeout(() => {
                 window.print();
-            }, 500);
+            }, 500); // Espera a animação do 'sheet' fechar
         });
     }
     
-    
+    // ==========================================================
+    // --- HOTFIX: RESTAURANDO O LISTENER DO BOTÃO ADICIONAR TAREFA ---
+    // ==========================================================
+    document.querySelectorAll('.add-task-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const quadrant = btn.closest('.quadrant').dataset.quadrant;
+            matrixView.showTaskInput(quadrant, eventHandlers);
+        });
+    });
+    // ==========================================================
+    // --- FIM DO HOTFIX ---
+    // ==========================================================
     
     // --- Drag and Drop ---
     matrixView.bindDragAndDropEvents(eventHandlers);
@@ -323,26 +322,23 @@ function bindStaticEvents() {
 function init() {
     subscribe(render);
     bindStaticEvents();
-    initController(); // Agora não carrega mais dados, apenas inicializa o controller
+    initController(); 
 
-    // Carrega todos os dados iniciais do localStorage
     const initialTasks = taskService.getTasks();
     const initialArchivedTasks = archiveService.getArchivedTasks();
     const initialProjects = projectService.getProjects();
     const initialArchivedProjects = projectArchiveService.getArchivedProjects();
     
-    // Define o estado inicial da aplicação
     setState({
         tasks: initialTasks,
         archivedTasks: initialArchivedTasks,
-        projects: initialProjects.filter(p => p.status !== 'archived'), // Apenas projetos ativos no estado principal
+        projects: initialProjects.filter(p => p.status !== 'archived'), 
         archivedProjects: initialArchivedProjects, 
         activeView: 'matrix',
         viewingProjectId: null,
-        matrixViewMode: 'grid' // Ou o último modo salvo, se implementado
+        matrixViewMode: 'grid' 
     });
     
-    // Inicia o serviço de notificação
     notificationService.start(() => getState().tasks);
 }
 
