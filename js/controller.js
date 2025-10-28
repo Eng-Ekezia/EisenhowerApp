@@ -5,10 +5,11 @@ import { taskService } from './services/task-service.js';
 import { archiveService } from './services/archive-service.js';
 import { dataService } from './services/data-service.js';
 import { projectService } from './services/project-service.js';
-// NOVO: Importa o serviço de arquivamento de projetos
 import { projectArchiveService } from './services/project-archive-service.js';
 
 export const eventHandlers = {
+    // ... (handlers existentes: onToggleComplete, onDelete, etc.) ...
+
     onToggleComplete: (taskId) => {
         const { tasks } = getState();
         const task = tasks.find(t => t.id === taskId);
@@ -101,13 +102,20 @@ export const eventHandlers = {
     onBackToProjectList: () => {
         setState({ viewingProjectId: null });
     },
-    onSaveNewProject: (projectData) => {
+    onSaveNewProject: (projectData, taskIdToLink = null) => { // Modificado para aceitar taskIdToLink
         if (!projectData.name || !projectData.name.trim()) {
             alert('O nome do projeto é obrigatório.');
-            return;
+            return null; // Retorna null para indicar falha
         }
         const updatedProjects = projectService.addProject(projectData);
+        const newProject = updatedProjects[updatedProjects.length - 1]; // Pega o projeto recém-criado
         setState({ projects: updatedProjects });
+
+        // Se um taskIdToLink foi fornecido, vincula a tarefa agora
+        if (taskIdToLink && newProject) {
+            eventHandlers.onLinkTaskToProject(taskIdToLink, newProject.id);
+        }
+        return newProject; // Retorna o novo projeto
     },
     onUpdateProject: (projectId, projectData) => {
         if (!projectData.name || !projectData.name.trim()) {
@@ -122,16 +130,13 @@ export const eventHandlers = {
         const projectToDelete = projects.find(p => p.id === projectId);
         
         if (confirm(`Atenção: Você está prestes a excluir o projeto "${projectToDelete.name}" e TODAS as suas tarefas associadas. Esta ação não pode ser desfeita. Deseja continuar?`)) {
-            // Exclui o projeto
             const updatedProjects = projectService.deleteProject(projectId);
-            // Exclui as tarefas associadas
             const updatedTasks = taskService.deleteTasksByProjectId(tasks, projectId);
             
-            // Atualiza o estado e volta para a lista de projetos
             setState({ 
                 projects: updatedProjects,
                 tasks: updatedTasks,
-                viewingProjectId: null // Garante que saia da tela de detalhes
+                viewingProjectId: null 
             });
         }
     },
@@ -166,88 +171,104 @@ export const eventHandlers = {
         setState({ tasks: updatedTasks });
     },
 
-    // --- NOVOS HANDLERS: CICLO DE VIDA DO PROJETO ---
+    // --- Ciclo de Vida do Projeto ---
     onCompleteProject: (projectId) => {
         const { projects } = getState();
         const project = projects.find(p => p.id === projectId);
         if (!project) return;
         
-        // Alterna o status
         const newStatus = project.status === 'completed' ? 'active' : 'completed';
         const updatedProjects = projectService.updateProject(projectId, { status: newStatus });
         setState({ projects: updatedProjects });
     },
-
     onArchiveProject: (projectId) => {
         const { projects } = getState();
         const projectToArchive = projects.find(p => p.id === projectId);
         if (!projectToArchive) return;
 
         if (confirm(`Deseja arquivar o projeto "${projectToArchive.name}"? As tarefas não serão excluídas, mas o projeto sairá da lista principal.`)) {
-            // 1. Remove o projeto da lista ativa (atualizando seu status)
             const updatedProjects = projectService.updateProject(projectId, { status: 'archived' });
             
-            // 2. Adiciona ao arquivo
             projectArchiveService.archiveProject(projectToArchive);
             
-            // 3. Atualiza o estado
             const newActiveProjects = updatedProjects.filter(p => p.id !== projectId);
             const newArchivedProjects = projectArchiveService.getArchivedProjects();
 
             setState({ 
                 projects: newActiveProjects,
                 archivedProjects: newArchivedProjects,
-                viewingProjectId: null // Volta para a lista de projetos
+                viewingProjectId: null 
             });
         }
     },
-
     onRestoreProject: (projectId) => {
         const { restoredProject } = projectArchiveService.restoreProject(projectId);
         
         if (restoredProject) {
-            // 1. Atualiza o status do projeto restaurado para 'active'
             const updatedProject = { ...restoredProject, status: 'active', completedAt: null };
             
-            // 2. Salva a atualização no projectService
-            const updatedProjectsList = projectService.updateProject(projectId, updatedProject);
+            projectService.updateProject(projectId, updatedProject); // Salva no localStorage
             
-            // 3. Adiciona o projeto de volta à lista ativa no estado
             const { projects } = getState();
             const newArchivedProjects = projectArchiveService.getArchivedProjects();
             
+            // Adiciona de volta ao estado ativo
             setState({
                 projects: [...projects, updatedProject],
                 archivedProjects: newArchivedProjects
             });
         }
     },
-
     onDeletePermanentlyProject: (projectId) => {
         const { archivedProjects, tasks } = getState();
         const projectToDelete = archivedProjects.find(p => p.id === projectId);
         
         if (confirm(`Atenção: Excluir permanentemente o projeto "${projectToDelete.name}" também excluirá TODAS as suas tarefas associadas. Esta ação não pode ser desfeita. Deseja continuar?`)) {
-            // 1. Exclui o projeto do arquivo
             projectArchiveService.deletePermanently(projectId);
-            
-            // 2. Exclui as tarefas associadas
             const updatedTasks = taskService.deleteTasksByProjectId(tasks, projectId);
-            
-            // 3. Atualiza o estado
             const newArchivedProjects = projectArchiveService.getArchivedProjects();
             setState({ 
                 tasks: updatedTasks,
                 archivedProjects: newArchivedProjects
             });
         }
+    },
+
+    // --- NOVOS HANDLERS: VINCULAR TAREFA A PROJETO ---
+    /**
+     * Chamado pelo task-card-component para abrir e popular o modal.
+     * A lógica real estará em app.js.
+     */
+    onShowLinkProjectModal: (taskId) => {
+        // A implementação será feita no app.js
+        console.log(`Pedido para mostrar modal de vinculação para tarefa ID: ${taskId}`);
+    },
+
+    /**
+     * Chamado pelo modal ao selecionar um projeto existente.
+     */
+    onLinkTaskToProject: (taskId, projectId) => {
+        const { tasks } = getState();
+        console.log(`Vinculando tarefa ${taskId} ao projeto ${projectId}`);
+        const updatedTasks = taskService.updateTask(tasks, taskId, { projectId: projectId });
+        setState({ tasks: updatedTasks });
+        // Lógica para fechar o modal será adicionada no app.js
+    },
+
+    /**
+     * Chamado pelo modal ao criar um novo projeto para vincular.
+     */
+    onSaveNewProjectAndLinkTask: (taskId, newProjectName) => {
+        console.log(`Criando novo projeto '${newProjectName}' e vinculando tarefa ${taskId}`);
+        // Chama o onSaveNewProject modificado, passando o taskId
+        const newProject = eventHandlers.onSaveNewProject({ name: newProjectName, description: '' }, taskId);
+        // Se a criação foi bem-sucedida (não nula), o onSaveNewProject já chamará onLinkTaskToProject.
+        // Lógica para fechar o modal será adicionada no app.js
+        return newProject; // Retorna para que app.js saiba se deve fechar o modal
     }
+
 };
 
 export function init() {
-    // Esta função agora é chamada pelo app.js, que cuida de carregar os dados.
-    // Esta função pode ser usada para outras inicializações específicas do controller,
-    // mas o carregamento dos dados foi centralizado no app.js.
-    
-    // (Código de carregamento de dados removido daqui e centralizado no app.js init)
+    // Função init permanece vazia, pois a inicialização principal está em app.js
 }

@@ -76,3 +76,22 @@
   opacity: 0.5;
   cursor: not-allowed;
 }
+
+/* NOVO: Estilo para botões que são apenas ícones */
+.btn--icon {
+    background: none;
+    border: none;
+    padding: var(--space-4);
+    border-radius: var(--radius-full);
+    color: var(--color-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+}
+
+.btn--icon:hover {
+    background: var(--color-secondary);
+    color: var(--color-primary);
+}

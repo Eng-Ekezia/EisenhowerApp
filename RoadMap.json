@@ -1,7 +1,7 @@
 {
   "projectName": "Plano de Evolução da Matriz de Eisenhower",
-  "version": "1.9.2",
-  "lastUpdated": "2025-10-18T15:58:00Z",
+  "version": "2.0.0",
+  "lastUpdated": "2025-10-27T19:54:00Z",
   "projectMethodology": {
     "title": "Metodologia de Desenvolvimento Colaborativo e Incremental",
     "description": "Este projeto segue um processo de desenvolvimento iterativo e rigoroso, onde cada nova funcionalidade ou correção é tratada como um mini-projeto. O objetivo é garantir a máxima qualidade, controle e alinhamento a cada passo, priorizando a estabilidade do código existente sobre a implementação de novas features.",
@@ -41,54 +41,37 @@
     },
     {
       "phaseId": 4,
-      "phaseName": "Gestão de Projetos de Longo Prazo",
+      "phaseName": "Gestão de Projetos e Melhoria de UX",
       "status": "Em Progresso",
-      "objective": "Permitir a organização de tarefas em objetivos maiores, separando o planejamento da execução.",
+      "objective": "Permitir a organização de tarefas em objetivos maiores, separando o planejamento da execução, e refinar a interface principal para maior produtividade.",
       "epics": [
         {
           "epicName": "Arquitetura de Dados para Projetos",
-          "status": "Concluído",
-          "tasks": [
-            { "task": "[FEATURE] Criar 'project-service.js' para gerenciar o CRUD de projetos.", "status": "Concluído" },
-            { "task": "[REFACTOR] Adicionar um 'projectId' opcional à estrutura de dados das tarefas.", "status": "Concluído" },
-            { "task": "[REFACTOR] Aprimorar o 'data-service.js' para incluir projetos no backup unificado.", "status": "Concluído" }
-          ]
+          "status": "Concluído"
         },
         {
           "epicName": "Módulo de Projetos (UI)",
-          "status": "Concluído",
-          "tasks": [
-            { "task": "[UI] Implementar um navegador principal (abas) no cabeçalho para alternar entre as views Matriz e Projetos.", "status": "Concluído" },
-            { "task": "[UI] Construir a view principal de projetos ('projects-view.js') para listar todos os projetos.", "status": "Concluído" },
-            { "task": "[UI] Implementar a visualização interna de um projeto, mostrando suas tarefas e uma barra de progresso.", "status": "Concluído" },
-            { "task": "[UI] Implementar a criação de novos projetos através de um modal.", "status": "Concluído" },
-            { "task": "[UI] Refinar e uniformizar os botões da visão de detalhes e aplicar polimento visual.", "status": "Concluído" }
-          ]
+          "status": "Concluído"
         },
         {
           "epicName": "Integração Matriz <-> Projetos",
           "status": "Concluído",
           "tasks": [
             { "task": "[FEATURE] Implementar a criação de tarefas dentro da view de um projeto.", "status": "Concluído" },
-            { "task": "[UI] Refatorar a lista de tarefas do projeto para cards interativos (edição, data, exclusão).", "status": "Concluído" },
+            { "task": "[FEATURE] Refatorar a lista de tarefas do projeto para cards interativos (edição, data, exclusão).", "status": "Concluído" },
             { "task": "[FEATURE] Implementar a função 'Promover para a Matriz' baseada nos critérios de Urgente/Importante.", "status": "Concluído" },
             { "task": "[UI] Exibir uma tag (ou badge) visual nos cards da matriz indicando o projeto de origem.", "status": "Concluído" },
             { "task": "[FEATURE] Garantir que a conclusão/arquivamento de uma tarefa na matriz atualize seu status na visão do projeto.", "status": "Concluído" },
-            { "task": "[FEATURE] Garantir que uma tarefa na matriz seja também visualizada com seu status (por fazer, quadrante, concluida ou arquivada) na visão do projeto.", "status": "Concluído" }
+            { "task": "[FEATURE] Garantir que uma tarefa na matriz seja também visualizada com seu status (por fazer, quadrante, concluida ou arquivada) na visão do projeto.", "status": "Concluído" },
+            { "task": "[UI] Adicionar ícone 'Vincular Projeto' ao header do card de tarefa.", "status": "Concluído" },
+            { "task": "[UI] Criar modal '#link-project-modal' para selecionar ou criar projeto.", "status": "Concluído" },
+            { "task": "[FEATURE] Implementar lógica de vinculação (onLinkTaskToProject) no controller.", "status": "Concluído" },
+            { "task": "[REFACTOR] Modificar 'onSaveNewProject' para suportar vinculação automática de tarefa.", "status": "Concluído" }
           ]
         },
         {
           "epicName": "Ciclo de Vida do Projeto",
-          "status": "Concluído",
-          "tasks": [
-            { "task": "[FEATURE] Implementar a edição de projetos (nome e descrição).", "status": "Concluído" },
-            { "task": "[FEATURE] Implementar a exclusão de projetos.", "status": "Concluído" },
-            { "task": "[FEATURE] Criar 'project-archive-service.js' para gerenciar projetos arquivados.", "status": "Concluído" },
-            { "task": "[REFACTOR] Adicionar 'status' e 'completedAt' ao modelo de dados do projeto.", "status": "Concluído" },
-            { "task": "[FEATURE] Implementar handlers no controller para concluir, arquivar, restaurar e excluir projetos.", "status": "Concluído" },
-            { "task": "[UI] Construir o modal e a lista de visualização para projetos arquivados.", "status": "Concluído" },
-            { "task": "[UI] Adicionar botões de 'Concluir' e 'Arquivar' na interface do projeto.", "status": "Concluído" }
-          ]
+          "status": "Concluído"
         },
         {
           "epicName": "Filtros Avançados",
@@ -96,47 +79,33 @@
           "tasks": [
             { "task": "[FEATURE] Implementar um controle na 'matrix-view' para filtrar as tarefas por um ou mais projetos.", "status": "Pendente" }
           ]
+        },
+        {
+          "epicName": "Polimento da UI da Matriz (Cards Compactos)",
+          "status": "Concluído",
+          "tasks": [
+            { "task": "[UI] Refatorar <template id='task-template'> para estrutura de acordeão (header/body) e 'drag handle'.", "status": "Concluído" },
+            { "task": "[CSS] Implementar estilos de colapso/expansão em '_task-card.css'.", "status": "Concluído" },
+            { "task": "[FEATURE] Mover lógica de 'drag-and-drop' para o 'drag handle' em 'task-card-component.js'.", "status": "Concluído" },
+            { "task": "[FEATURE] Implementar toggle de acordeão no header com 'stopPropagation' nas ações (edição, checkbox).", "status": "Concluído" }
+          ]
+        },
+        {
+          "epicName": "Relatórios e Exportação (PDF)",
+          "status": "Pendente",
+          "tasks": [
+            { "task": "[UI] Adicionar novos botões 'Imprimir' ao menu lateral (sheet-menu).", "status": "Pendente" },
+            { "task": "[FEATURE] Criar um novo módulo CSS 'css/base/_print.css' para estilizar a aplicação para impressão.", "status": "Pendente" },
+            { "task": "[FEATURE] Implementar regras '@media print' para esconder UI desnecessária (header, botões) e formatar a matriz.", "status": "Pendente" },
+            { "task": "[FEATURE] Implementar a lógica em 'app.js' para lidar com os diferentes modos de impressão (juntos vs. separados) antes de chamar 'window.print()'.", "status": "Pendente" }
+          ]
         }
       ]
     },
     {
       "phaseId": 5,
       "phaseName": "Produtividade Proativa (O Assistente Inteligente)",
-      "status": "Pendente",
-      "objective": "Transformar a aplicação em um assistente ativo que ajuda o usuário a manter o foco, o momento e a clareza sobre suas tarefas e projetos.",
-      "epics": [
-        {
-          "epicName": "Fundação de Dados de Inatividade",
-          "status": "Pendente",
-          "tasks": [
-            { "task": "[REFACTOR] Adicionar um timestamp 'lastModifiedAt' aos modelos de dados de tarefas e projetos.", "status": "Pendente" }
-          ]
-        },
-        {
-          "epicName": "MVP - Nudges Passivos",
-          "status": "Pendente",
-          "tasks": [
-            { "task": "[UI] Implementar 'Indicadores Visuais de Frescor' nos cards com base na inatividade.", "status": "Pendente" }
-          ]
-        },
-        {
-          "epicName": "Feature Principal - O Ritual Estruturado",
-          "status": "Pendente",
-          "tasks": [
-            { "task": "[FEATURE] Criar um 'assistant-service.js' para conter a lógica dos nudges.", "status": "Pendente" },
-            { "task": "[UI] Construir o módulo de 'Revisão Semanal' para guiar o usuário.", "status": "Pendente" },
-            { "task": "[FEATURE] Implementar ações sugeridas para itens estagnados.", "status": "Pendente" }
-          ]
-        },
-        {
-          "epicName": "Melhoria Analítica",
-          "status": "Pendente",
-          "tasks": [
-            { "task": "[FEATURE] Aprimorar 'data-service.js' com uma função de 'Análise de Momentum'.", "status": "Pendente" },
-            { "task": "[UI] Adicionar a seção 'Itens Estagnados' na tela de Estatísticas.", "status": "Pendente" }
-          ]
-        }
-      ]
+      "status": "Pendente"
     }
   ]
-}
+} 

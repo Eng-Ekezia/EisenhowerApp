@@ -5,12 +5,9 @@
     border-radius: var(--radius-base);
     padding: var(--space-12);
     display: flex;
-    flex-wrap: wrap; 
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-8); /* Adiciona um espaço entre os itens principais */
+    flex-direction: column;
+    gap: 0;
     transition: all var(--duration-normal) var(--ease-standard);
-    cursor: move;
     position: relative;
     touch-action: manipulation;
 }
@@ -34,19 +31,46 @@
     text-decoration: line-through;
 }
 
-/* NOVO: Contêiner principal para checkbox, texto e metadados */
-.task__main {
-    flex-grow: 1; /* Permite que ele cresça e ocupe o espaço */
-    flex-basis: 70%; /* Começa com uma largura base de 70% */
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-}
+/* =================================================================== */
+/* -----------      NOVOS ESTILOS DO ACORDEÃO v2 (HEADER)   ----------- */
+/* =================================================================== */
 
-.task__content {
+.task__header {
     display: flex;
     align-items: center;
     gap: var(--space-8);
+    width: 100%;
+    cursor: default; 
+}
+
+.task__drag-handle {
+    background: none;
+    border: none;
+    padding: var(--space-4);
+    border-radius: var(--radius-sm);
+    color: var(--color-text-secondary);
+    cursor: grab;
+    opacity: 0.5;
+    transition: all var(--duration-fast) var(--ease-standard);
+}
+.task__drag-handle:hover {
+    opacity: 1;
+    background-color: var(--color-secondary);
+}
+.task__drag-handle svg {
+    width: 16px;
+    height: 16px;
+    display: block;
+}
+.task.dragging .task__drag-handle {
+    cursor: grabbing;
+}
+
+.task__main-content {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    flex-grow: 1; /* Ocupa o espaço central */
 }
 
 .task__checkbox {
@@ -54,7 +78,7 @@
     height: 20px;
     cursor: pointer;
     accent-color: var(--color-primary);
-    flex-shrink: 0; /* Impede que o checkbox encolha */
+    flex-shrink: 0;
 }
 
 .task__text {
@@ -67,17 +91,67 @@
     padding: var(--space-4);
     transition: background-color var(--duration-fast) var(--ease-standard);
     min-height: 24px;
+    cursor: text;
 }
 
 .task__text:focus {
     background-color: var(--color-secondary);
 }
 
-/* NOVO: Contêiner para a data de vencimento e outras ações laterais */
-.task__aside {
-    flex-shrink: 0; /* Impede que este contêiner encolha */
+.task__expand-btn {
+    flex-shrink: 0; /* Impede o botão de encolher */
+    /* Estilo herdado do .btn--icon */
+}
+.task__expand-btn svg {
+    transition: transform 0.2s var(--ease-standard);
+}
+/* Rotação do ícone ao expandir */
+.task.is-expanded .task__expand-btn svg {
+    transform: rotate(90deg);
+}
+
+/* =================================================================== */
+/* -----------    NOVOS ESTILOS DO ACORDEÃO v2 (BODY)     ----------- */
+/* =================================================================== */
+
+.task__body_expandable {
+    /* ESTADO COLAPSADO (PADRÃO) */
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 0;
+    transition: all 0.3s var(--ease-standard);
+}
+
+.task.is-expanded .task__body_expandable {
+    /* ESTADO EXPANDIDO */
+    max-height: 500px;
+    opacity: 1;
+    margin-top: var(--space-12);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border);
+    
+    display: flex;
+    flex-wrap: wrap; 
+    justify-content: space-between; /* Mantém a separação */
+    align-items: center; 
+    gap: var(--space-8);
+}
+
+/* Ações (Vincular, Data) */
+.task__body-actions {
     display: flex;
     align-items: center;
+    gap: var(--space-8);
+    padding-left: 28px; 
+    
+    /* CORREÇÃO DE LAYOUT (SEU FEEDBACK) */
+    order: 2; /* Ficará na direita */
+}
+
+.task__link-project-btn {
+    width: 28px;
+    height: 28px;
 }
 
 .task__due-date {
@@ -98,21 +172,27 @@
     height: 20px;
 }
 
-/* Estilo para a data de criação e badge */
+/* Meta (Criação, Badge) */
 .task__meta {
-    width: 100%;
-    padding-left: 28px; /* Alinha com o texto, considerando o checkbox */
-    margin-top: var(--space-4);
+    width: auto; 
+    margin-top: 0;
+    padding-left: 28px;
     display: flex;
-    flex-direction: column; /* Empilha o badge e a data */
-    align-items: flex-start;
-    gap: var(--space-4);
+    flex-direction: row; 
+    align-items: center; 
+    gap: var(--space-8); 
+    margin-bottom: 0; 
+    
+    /* CORREÇÃO DE LAYOUT (SEU FEEDBACK) */
+    order: 1; /* Ficará na esquerda */
+    /* margin-right: auto; -> Removido pois 'space-between' cuidará disso */
 }
 
 .task__creation-date {
     font-size: var(--font-size-xs);
     color: var(--color-text-secondary);
     font-style: italic;
+    white-space: nowrap; 
 }
 
 /* Botões de Ação (Excluir e Arquivar) */
@@ -130,46 +210,43 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    /* ESTADO INICIAL: Escondido e reduzido */
     opacity: 0;
     transform: scale(0.5);
     transition: all 0.2s ease-in-out;
 }
 
-/* GATILHO: Mostra o botão visível (seja delete ou archive) quando o mouse está sobre o card */
 .task:hover .task__delete:not(.hidden),
 .task:hover .task__archive:not(.hidden) {
     opacity: 1;
     transform: scale(1);
 }
 
-/* Cor específica para o botão de excluir */
 .task__delete {
     background-color: var(--color-error);
 }
 
-/* Cor específica para o botão de arquivar */
 .task__archive {
     background-color: var(--color-success);
 }
 
-/* Efeito de hover para ambos os botões */
 .task__delete:hover, .task__archive:hover {
     transform: scale(1.15);
 }
 
-/* Tamanho do ícone para ambos os botões */
 .task__delete svg, .task__archive svg {
     width: 14px;
     height: 14px;
 }
 
-/* Seção de Subtarefas */
+/* Seção de Subtarefas (dentro do body) */
 .subtask-section {
+    flex-basis: 100%;
     width: 100%;
-    flex-basis: 100%; /* Garante que ocupe a largura total */
     margin-top: var(--space-8);
     padding-top: var(--space-8);
-    padding-left: 28px; /* Alinha com o texto da tarefa principal */
+    padding-left: 28px; 
     border-top: 1px solid var(--color-border);
+
+    /* CORREÇÃO DE LAYOUT (SEU FEEDBACK) */
+    order: 3; /* Ficará na linha de baixo */
 }
